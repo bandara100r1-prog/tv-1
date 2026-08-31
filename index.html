@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة النكسس السينمائية الفاخرة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --accent: #e50914;
+            --bg: #09090b;
+            --card-bg: rgba(20, 20, 25, 0.7);
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg); color: #fff; min-height: 100vh; overflow-x: hidden; background-image: radial-gradient(circle at 50% 0%, #1a0505 0%, #09090b 70%); }
+
+        header { background: rgba(9, 9, 11, 0.85); backdrop-filter: blur(12px); padding: 18px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 1.5rem; font-weight: 900; color: var(--accent); display: flex; align-items: center; gap: 10px; text-shadow: 0 0 20px rgba(229,9,20,0.5); }
+        
+        .nav-bar { display: flex; gap: 12px; justify-content: center; padding: 30px 20px 15px; flex-wrap: wrap; }
+        .cat-btn { background: rgba(255,255,255,0.03); color: #aaa; border: 1px solid var(--border); padding: 10px 24px; border-radius: 12px; cursor: pointer; font-size: 1rem; font-weight: 600; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; align-items: center; gap: 8px; }
+        .cat-btn:hover { background: rgba(255,255,255,0.08); color: #fff; transform: translateY(-3px); }
+        .cat-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 8px 25px rgba(229, 9, 20, 0.4); }
+
+        .grid-container { max-width: 1400px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+        
+        .movie-card { background: var(--card-bg); border-radius: 14px; overflow: hidden; border: 1px solid var(--border); cursor: pointer; transition: all 0.3s ease; display: flex; flex-direction: column; position: relative; }
+        .movie-card:hover { transform: translateY(-6px) scale(1.03); border-color: var(--accent); box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
+        
+        .poster-wrapper { width: 100%; height: 280px; position: relative; overflow: hidden; }
+        .poster-wrapper img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .movie-card:hover .poster-wrapper img { transform: scale(1.08); }
+        
+        .badge { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); color: #4ade80; padding: 3px 8px; font-size: 0.7rem; font-weight: bold; border-radius: 6px; border: 1px solid rgba(74,222,128,0.3); }
+        
+        .card-details { padding: 14px; display: flex; flex-direction: column; gap: 8px; background: linear-gradient(to top, rgba(10,10,12,0.9), rgba(20,20,25,0.5)); }
+        .card-details h3 { font-size: 1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .play-btn-card { background: rgba(229,9,20,0.15); color: #ff4d4f; border: 1px solid rgba(229,9,20,0.3); padding: 8px; border-radius: 8px; font-weight: bold; text-align: center; font-size: 0.9rem; transition: 0.2s; }
+        .movie-card:hover .play-btn-card { background: var(--accent); color: #fff; }
+
+        #playerModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); backdrop-filter: blur(16px); z-index: 1000; flex-direction: column; padding: 20px; }
+        .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .modal-top h2 { font-size: 1.2rem; color: #fff; }
+        .close-modal { background: #222; border: 1px solid var(--border); color: #fff; width: 40px; height: 40px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
+        .close-modal:hover { background: var(--accent); }
+        
+        .opt-bar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; justify-content: center; }
+        .opt-select, .server-btn { background: #16161a; color: #fff; border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+        .server-btn.active-srv { background: var(--accent); border-color: var(--accent); }
+        
+        .frame-container { flex-grow: 1; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #000; }
+        .frame-container iframe { width: 100%; height: 100%; border: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo"><i class="fa-solid fa-bolt"></i> NEXUS CINEMA</div>
+        <div style="font-size: 0.85rem; color: #888;"><i class="fa-solid fa-tv"></i> إصدار الشاشات فائق السرعة</div>
+    </header>
+
+    <div class="nav-bar">
+        <button class="cat-btn active" onclick="switchCat('movies', this)"><i class="fa-solid fa-film"></i> الأفلام</button>
+        <button class="cat-btn" onclick="switchCat('series', this)"><i class="fa-solid fa-tv"></i> المسلسلات</button>
+        <button class="cat-btn" onclick="switchCat('anime', this)"><i class="fa-solid fa-dragon"></i> الأنمي</button>
+        <button class="cat-btn" onclick="switchCat('doc', this)"><i class="fa-solid fa-globe"></i> الوثائقيات</button>
+    </div>
+
+    <div class="grid-container" id="grid"></div>
+
+    <div id="playerModal">
+        <div class="modal-top">
+            <h2 id="modalTitle">اسم العرض</h2>
+            <button class="close-modal" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="opt-bar" id="optionsBar"></div>
+        <div class="frame-container">
+            <iframe id="videoPlayer" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <script>
+        const db = {
+            movies: [
+                { title: "Interstellar", id: "157336", genre: "خيال علمي", img: "https://m.media-amazon.com/images/M/MV5BZjdkOTU3MDktN2IxOS00OGEyLWFmMjktY2FiMmZkNWIyODZiXkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_SX300.jpg" },
+                { title: "Inception", id: "27205", genre: "أكشن", img: "https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_SX300.jpg" },
+                { title: "The Dark Knight", id: "155", genre: "جريمة", img: "https://m.media-amazon.com/images/M/MV5BMTMxNTMwODM0NF5BMl5BanBnXkFtZTcwODAyMTk2Mw@@._V1_SX300.jpg" },
+                { title: "Oppenheimer", id: "872585", genre: "دراما", img: "https://m.media-amazon.com/images/M/MV5BMDBmYTZjNjUtN2M1MS00MTQ2LTk2ODgtNzc2M2QyZGE5NTVjXkEyXkFqcGdeQXVyNzAwMjU2MTY@._V1_SX300.jpg" },
+                { title: "Avatar: The Way of Water", id: "76600", genre: "مغامرة", img: "https://m.media-amazon.com/images/M/MV5BYjhiNjBlODctY2ZiOC00YjVlLWFlNzAtNTVhNzM2MDJjNzgzXkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_SX300.jpg" },
+                { title: "Avengers: Endgame", id: "299534", genre: "أكشن", img: "https://m.media-amazon.com/images/M/MV5BMTc5MDE2ODcwNV5BMl5BanBnXkFtZTgwMzI2NzQ2NzM@._V1_SX300.jpg" },
+                { title: "Spider-Man: Across the Spider-Verse", id: "569094", genre: "أنيميشن", img: "https://m.media-amazon.com/images/M/MV5BMzI0NmVkMjEtYmY4MS00ZDMxLTlkZmEtMzU4MDQxYTMzMjU2XkEyXkFqcGdeQXVyMzQ0MzA0NTM@._V1_SX300.jpg" },
+                { title: "Gladiator", id: "98", genre: "تاريخي", img: "https://m.media-amazon.com/images/M/MV5BMDliMmNhNDEtODUyOS00MjNlLTgxODEtN2U3NzIxMGVkZTA1XkEyXkFqcGdeQXVyNTU1OTgyODk@._V1_SX300.jpg" }
+            ],
+            series: [
+                { title: "Breaking Bad", id: "1396", genre: "جريمة", seasons: 5, eps: 13, img: "https://m.media-amazon.com/images/M/MV5BMjhiMzgxZTctNDc1Ni00OTIxLTlhMTYtYWU3NzQzNmQ4MjY4XkEyXkFqcGdeQXVyMTM1MTE1NDAx._V1_SX300.jpg" },
+                { title: "Game of Thrones", id: "1399", genre: "فانتازيا", seasons: 8, eps: 10, img: "https://m.media-amazon.com/images/M/MV5BYTRiNDQwYzAtMzVlZS00NTI5LWJjYjUtNTkwNTUzMWM1ZTllXkEyXkFqcGdeQXVyNDIzMzcwNjc@._V1_SX300.jpg" },
+                { title: "Stranger Things", id: "66732", genre: "رعب", seasons: 4, eps: 9, img: "https://m.media-amazon.com/images/M/MV5BMDZkYmVhNjMtNWU4MC00MDQxLWE3MjYtZGMzZWI1ZjhlOWJmXkEyXkFqcGdeQXVyMTkxNjUyNQ@@._V1_SX300.jpg" },
+                { title: "The Last of Us", id: "100088", genre: "دراما", seasons: 1, eps: 9, img: "https://m.media-amazon.com/images/M/MV5BZGUzYTI3M2EtZmM0Yy00NGUyLWI4ODEtN2Q3ZGJlYzhhZjU3XkEyXkFqcGdeQXVyMTM1MTE1NDAx._V1_SX300.jpg" }
+            ],
+            anime: [
+                { title: "Attack on Titan", id: "1429", genre: "أكشن", seasons: 4, eps: 12, img: "https://m.media-amazon.com/images/M/MV5BMTY5ODU3ODctYzY0Yy00ZGQ5LWJjYjQtYTM0YmUzYjk1MmJmXkEyXkFqcGdeQXVyMjUzOTY1NTc@._V1_SX300.jpg" },
+                { title: "Death Note", id: "13916", genre: "غموض", seasons: 1, eps: 37, img: "https://m.media-amazon.com/images/M/MV5BNjRiNmE3OGEtY2NkYy00MWRjLThlOGYtOWUzY2U2ZWQ2Mzk0XkEyXkFqcGdeQXVyNjIwNDY0Nzk@._V1_SX300.jpg" },
+                { title: "Demon Slayer", id: "85937", genre: "خارق", seasons: 4, eps: 11, img: "https://m.media-amazon.com/images/M/MV5BZjZjNzI5MDctY2Y4YS00NmM4LTljMmItZTFkOTExNGI3ODRhXkEyXkFqcGdeQXVyNjc3MjQzNTI@._V1_SX300.jpg" }
+            ],
+            doc: [
+                { title: "Our Planet", id: "87108", genre: "طبيعة", seasons: 2, eps: 8, img: "https://m.media-amazon.com/images/M/MV5BN2E1MWYxOWMtM2Y4ZC00ZDQ5LWFhMGYtYmE0YmJkNmRjYWEwXkEyXkFqcGdeQXVyMjM4NTM5NDY@._V1_SX300.jpg" }
+            ]
+        };
+
+        let currentCat = 'movies';
+        let activeId = '', activeType = 'movie';
+        let sSeason = 1, sEp = 1;
+
+        function switchCat(cat, btn) {
+            currentCat = cat;
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderGrid();
+        }
+
+        function renderGrid() {
+            let html = '';
+            db[currentCat].forEach(item => {
+                let call = currentCat === 'movies'
+                    ? `openModal('movie', '${item.id}', '${item.title}')`
+                    : `openModal('tv', '${item.id}', '${item.title}', ${item.seasons}, ${item.eps})`;
+                
+                html += `
+                    <div class="movie-card" onclick="${call}">
+                        <div class="poster-wrapper">
+                            <img src="${item.img}" loading="lazy">
+                            <span class="badge">${item.genre}</span>
+                        </div>
+                        <div class="card-details">
+                            <h3>${item.title}</h3>
+                            <div class="play-btn-card"><i class="fa-solid fa-play"></i> تشغيل الفلم</div>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('grid').innerHTML = html;
+        }
+
+        function getLinks() {
+            if (activeType === 'movie') {
+                return [
+                    { name: "سيرفر Vidsrc.su الأساسي", url: `https://vidsrc.su/embed/movie/${activeId}` },
+                    { name: "سيرفر VidLink المطور", url: `https://vidlink.pro/movie/${activeId}` },
+                    { name: "سيرفر Vidsrc.cc الاحتياطي", url: `https://vidsrc.cc/v2/embed/movie/${activeId}` }
+                ];
+            } else {
+                return [
+                    { name: "سيرفر Vidsrc.su الأساسي", url: `https://vidsrc.su/embed/tv/${activeId}/${sSeason}/${sEp}` },
+                    { name: "سيرفر VidLink المطور", url: `https://vidlink.pro/tv/${activeId}/${sSeason}/${sEp}` },
+                    { name: "سيرفر Vidsrc.cc الاحتياطي", url: `https://vidsrc.cc/v2/embed/tv/${activeId}/${sSeason}/${sEp}` }
+                ];
+            }
+        }
+
+        function openModal(type, id, title, seasons=1, eps=1) {
+            activeType = type;
+            activeId = id;
+            sSeason = 1; sEp = 1;
+            document.getElementById('modalTitleinnerText', title);
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('playerModal').style.display = 'flex';
+            buildBar(seasons, eps);
+            loadFrame(getLinks()[0].url);
+        }
+
+        function buildBar(seasons, eps) {
+            let bar = document.getElementById('optionsBar');
+            let html = '';
+            if (activeType === 'tv') {
+                let sOpts = ''; for(let i=1; i<=seasons; i++) sOpts += `<option value="${i}">الموسم ${i}</option>`;
+                let eOpts = ''; for(let i=1; i<=eps; i++) eOpts += `<option value="${i}">الحلقة ${i}</option>`;
+                html += `الموسم: <select class="opt-select" id="sSel" onchange="changeSeason()">${sOpts}</select>`;
+                html += `الحلقة: <select class="opt-select" id="eSel" onchange="changeEp()">${eOpts}</select>`;
+            }
+            let links = getLinks();
+            links.forEach((l, idx) => {
+                html += `<button class="server-btn ${idx===0?'active-srv':''}" onclick="changeServer(this, '${l.url}')">${l.name}</button>`;
+            });
+            bar.innerHTML = html;
+        }
+
+        function changeSeason() {
+            sSeason = document.getElementById('sSel').value;
+            refreshPlayer();
+        }
+        function changeEp() {
+            sEp = document.getElementById('eSel').value;
+            refreshPlayer();
+        }
+        function changeServer(btn, url) {
+            document.querySelectorAll('.server-btn').forEach(b => b.classList.remove('active-srv'));
+            btn.classList.add('active-srv');
+            loadFrame(url);
+        }
+        function refreshPlayer() {
+            let links = getLinks();
+            let activeUrl = links[0].url;
+            const activeBtn = document.querySelector('.server-btn.active-srv');
+            if(activeBtn) {
+                // try to find corresponding url or fallback to first
+                activeUrl = links[0].url;
+            }
+            loadFrame(activeUrl);
+        }
+        function loadFrame(url) {
+            document.getElementById('videoPlayer').src = url;
+        }
+        function closeModal() {
+            document.getElementById('playerModal').style.display = 'none';
+            document.getElementById('videoPlayer').src = '';
+        }
+
+        renderGrid();
+    </script>
+</body>
+</html>
